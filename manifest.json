@@ -1,0 +1,93 @@
+{
+  "manifest_version": 3,
+  "name": "FocusFlow — Minimalist Workspace Player",
+  "version": "0.1.0",
+  "description": "Minimalist ambient player & live transcript bar for focused multitasking.",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://docs.google.com/*",
+    "*://*.notion.so/*",
+    "*://app.slack.com/*",
+    "*://*.atlassian.net/*",
+    "*://github.com/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["content/yt-bridge.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["content/yt-controller.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://docs.google.com/*",
+        "*://*.notion.so/*",
+        "*://app.slack.com/*",
+        "*://*.atlassian.net/*",
+        "*://github.com/*"
+      ],
+      "js": ["content/stealth-overlay.js"],
+      "run_at": "document_idle",
+      "world": "ISOLATED",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "FocusFlow",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png"
+    }
+  },
+  "commands": {
+    "boss-panic": {
+      "suggested_key": {
+        "default": "Alt+X",
+        "mac": "Command+Shift+X"
+      },
+      "description": "Quick hide overlay, pause and mute active media"
+    },
+    "boss-panic-global": {
+      "suggested_key": {
+        "default": "Alt+Shift+9",
+        "mac": "Command+Shift+9"
+      },
+      "global": true,
+      "description": "Global boss key (works outside Chrome, e.g. VS Code)"
+    },
+    "restore-stealth": {
+      "suggested_key": {
+        "default": "Alt+Shift+X",
+        "mac": "Command+Shift+Z"
+      },
+      "description": "Restore stealth overlay on active workspace tab"
+    }
+  }
+}
+
